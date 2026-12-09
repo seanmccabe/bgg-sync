@@ -31,16 +31,16 @@ def build_shelf_device_info(coordinator: BggDataUpdateCoordinator) -> DeviceInfo
     """Build DeviceInfo for the user's shelf child device."""
     via_device_id: str | None = None
     hass = getattr(coordinator, "hass", None)
-    if isinstance(hass, HomeAssistant):
-        dev_reg = dr.async_get(hass)
-        if hasattr(dev_reg, "async_get_device_by_identifier"):
-            parent = dev_reg.async_get_device_by_identifier(
-                (DOMAIN, coordinator.username)
-            )
-        else:
-            parent = dev_reg.async_get_device(
-                identifiers={(DOMAIN, coordinator.username)}
-            )
+    config_entry = getattr(coordinator, "config_entry", None)
+    config_entry_id = getattr(config_entry, "entry_id", None)
+    if (
+        isinstance(hass, HomeAssistant)
+        and dr.DATA_REGISTRY in hass.data
+        and isinstance(config_entry_id, str)
+    ):
+        parent = dr.async_get(hass).async_get_device_by_identifier(
+            (DOMAIN, coordinator.username), config_entry_id
+        )
         if parent is not None:
             via_device_id = parent.id
 
@@ -67,11 +67,13 @@ class BggDataUpdateCoordinator(DataUpdateCoordinator):
         api_token: str | None,
         game_ids: list[int],
         game_data: dict | None = None,
+        config_entry: Any | None = None,
     ) -> None:
         """Initialize."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=f"BGG Data - {username}",
             update_interval=timedelta(minutes=30),
         )
