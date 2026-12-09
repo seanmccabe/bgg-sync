@@ -1,5 +1,5 @@
 pytest
-pytest-homeassistant-custom-component
+pytest-homeassistant-custom-component>=0.13.375
 pytest-asyncio
 requests-mock
 bgg-pi>=0.1.2
