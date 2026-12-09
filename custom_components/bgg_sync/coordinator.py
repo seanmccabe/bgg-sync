@@ -32,9 +32,15 @@ def build_shelf_device_info(coordinator: BggDataUpdateCoordinator) -> DeviceInfo
     via_device_id: str | None = None
     hass = getattr(coordinator, "hass", None)
     if isinstance(hass, HomeAssistant):
-        parent = dr.async_get(hass).async_get_device_by_identifier(
-            (DOMAIN, coordinator.username)
-        )
+        dev_reg = dr.async_get(hass)
+        if hasattr(dev_reg, "async_get_device_by_identifier"):
+            parent = dev_reg.async_get_device_by_identifier(
+                (DOMAIN, coordinator.username)
+            )
+        else:
+            parent = dev_reg.async_get_device(
+                identifiers={(DOMAIN, coordinator.username)}
+            )
         if parent is not None:
             via_device_id = parent.id
 
