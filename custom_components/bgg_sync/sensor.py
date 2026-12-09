@@ -23,7 +23,7 @@ from .const import (
     CONF_CUSTOM_IMAGE,
     CONF_IMPORT_COLLECTION,
 )
-from .coordinator import BggDataUpdateCoordinator
+from .coordinator import BggDataUpdateCoordinator, build_shelf_device_info
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -219,14 +219,7 @@ class BggShelfLastSyncSensor(BggLastSyncSensor):
         """Initialize the sensor."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.username}_shelf_last_sync"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
-            name=f"{coordinator.username}'s Shelf",
-            manufacturer="BoardGameGeek",
-            model="Board Game Collection",
-            configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
-            via_device=(DOMAIN, coordinator.username),
-        )
+        self._attr_device_info = build_shelf_device_info(coordinator)
 
 
 class BggSyncOkSensor(BggBaseSensor):
@@ -291,14 +284,7 @@ class BggGameSensor(CoordinatorEntity[BggDataUpdateCoordinator], SensorEntity):
 
         self._attr_name = name or f"BGG Game {game_id}"
 
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
-            name=f"{coordinator.username}'s Shelf",
-            manufacturer="BoardGameGeek",
-            model="Board Game Collection",
-            configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
-            via_device=(DOMAIN, coordinator.username),
-        )
+        self._attr_device_info = build_shelf_device_info(coordinator)
 
     def _sync_registry_name(self) -> None:
         """Heal entity registry original_name if stuck on fallback BGG Game ID."""

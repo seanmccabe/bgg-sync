@@ -8,6 +8,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import (
+    BGG_URL,
     DOMAIN,
     CONF_BGG_USERNAME,
     CONF_BGG_PASSWORD,
@@ -22,6 +23,7 @@ from .const import (
     CONF_ENABLE_LOGGING,
     USER_AGENT,
 )
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from bgg_pi import BggClient
 from .coordinator import BggDataUpdateCoordinator
@@ -63,6 +65,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
+
+    if hass.config_entries.async_get_entry(entry.entry_id) is not None:
+        dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, username)},
+            name=username,
+            manufacturer="BoardGameGeek",
+            configuration_url=f"{BGG_URL}/user/{username}",
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
