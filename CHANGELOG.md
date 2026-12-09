@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.3] - 2026-12-09
+
+### Fixed
+- **Home Assistant 2026.10 `async_get_device` Deprecation:** Switched parent device lookup in `build_shelf_device_info` from deprecated `async_get_device` to `async_get_device_by_identifier`.
+
 ## [1.3.2] - 2026-12-09
 
 ### Changed
