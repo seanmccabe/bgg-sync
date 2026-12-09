@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.2] - 2026-12-09
+
+### Changed
+- **Minimum Home Assistant Version:** Set the minimum Home Assistant version to `2026.10.0` in `hacs.json`.
+
+### Fixed
+- **Home Assistant 2026.10 `via_device` Deprecation:** Registered the parent user device in `device_registry` during `async_setup_entry` and migrated child shelf devices (`BggShelfForceSyncButton`, `BggShelfLastSyncSensor`, `BggGameSensor`, `BggCollectionTodoList`) from `via_device` to `via_device_id`.
+
 ## [1.3.1] - 2026-11-07
 
 ### Added

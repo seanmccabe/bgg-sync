@@ -5,18 +5,49 @@ import logging
 from typing import Any
 from datetime import timedelta
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from bgg_pi import BggClient
-from .const import IMAGE_CACHE_DIR, CONF_CUSTOM_IMAGE, USER_AGENT
+from .const import (
+    BGG_URL,
+    DOMAIN,
+    IMAGE_CACHE_DIR,
+    CONF_CUSTOM_IMAGE,
+    USER_AGENT,
+)
 import os
 from PIL import Image
 import io
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def build_shelf_device_info(coordinator: BggDataUpdateCoordinator) -> DeviceInfo:
+    """Build DeviceInfo for the user's shelf child device."""
+    via_device_id: str | None = None
+    hass = getattr(coordinator, "hass", None)
+    if isinstance(hass, HomeAssistant):
+        parent = dr.async_get(hass).async_get_device(
+            identifiers={(DOMAIN, coordinator.username)}
+        )
+        if parent is not None:
+            via_device_id = parent.id
+
+    info = DeviceInfo(
+        identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
+        name=f"{coordinator.username}'s Shelf",
+        manufacturer="BoardGameGeek",
+        model="Board Game Collection",
+        configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
+    )
+    if via_device_id is not None:
+        info["via_device_id"] = via_device_id
+    return info
 
 
 class BggDataUpdateCoordinator(DataUpdateCoordinator):

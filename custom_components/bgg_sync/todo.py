@@ -5,12 +5,11 @@ from __future__ import annotations
 from homeassistant.components.todo import TodoListEntity, TodoItem
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, BGG_URL, CONF_ENABLE_SHELF_TODO
-from .coordinator import BggDataUpdateCoordinator
+from .const import DOMAIN, CONF_ENABLE_SHELF_TODO
+from .coordinator import BggDataUpdateCoordinator, build_shelf_device_info
 
 
 async def async_setup_entry(
@@ -39,14 +38,7 @@ class BggCollectionTodoList(
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.username}_shelf"
         self._attr_name = None
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
-            name=f"{coordinator.username}'s Shelf",
-            manufacturer="BoardGameGeek",
-            model="Board Game Collection",
-            configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
-            via_device=(DOMAIN, coordinator.username),
-        )
+        self._attr_device_info = build_shelf_device_info(coordinator)
 
     @property
     def todo_items(self) -> list[TodoItem] | None:
