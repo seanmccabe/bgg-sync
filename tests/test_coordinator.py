@@ -619,3 +619,27 @@ async def test_coordinator_preserves_data_on_403(hass, mock_bgg_session):
     data2 = await coordinator._async_update_data()
     assert data2["sync_ok"] is False
     coordinator.client.fetch_game_plays.assert_not_called()
+
+
+async def test_coordinator_unreachable_error(hass, mock_bgg_session):
+    """Test coordinator raises UpdateFailedUnreachable on BGG API connection errors."""
+    from custom_components.bgg_sync.coordinator import UpdateFailedUnreachable
+
+    class DummyUnreachable(UpdateFailed):
+        """Stand-in for HA 2026.12+ UpdateFailedUnreachable."""
+
+    coordinator = BggDataUpdateCoordinator(hass, "test_user", None, None, [])
+    coordinator.client.fetch_plays = AsyncMock(
+        side_effect=ClientError("Connection refused")
+    )
+
+    with pytest.raises(UpdateFailedUnreachable) as excinfo:
+        await coordinator._async_update_data()
+    assert "Error communicating with BGG API" in str(excinfo.value)
+
+    with patch(
+        "custom_components.bgg_sync.coordinator.UpdateFailedUnreachable",
+        DummyUnreachable,
+    ):
+        with pytest.raises(DummyUnreachable):
+            await coordinator._async_update_data()
