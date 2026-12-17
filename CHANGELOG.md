@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.4.0] - 2026-12-17
+
+### Added
+- **User Device Stats Sensors:** Added `sensor.{username}_h_index` (`BggHIndexSensor`), `sensor.{username}_unplayed` (`Unplayed Games`), and `sensor.{username}_prev_owned` (`Previously Owned`) to the `{Username}` device.
+- **Extended Game Sensor Attributes:** Exposed `best_players`, `recommended_players`, `min_age`, `user_rating`, `categories`, and `mechanics` on `BggGameSensor` (`bgg-pi>=0.1.3`).
+
+### Changed
+- **Dependencies:** Updated `bgg-pi` requirement to `>=0.1.3`.
+
+### Removed
+- **Deprecated Game Attributes:** Removed `stddev` and `median` from `BggGameSensor.extra_state_attributes`.
+
 ## [1.3.4] - 2026-12-11
 
 ### Added
