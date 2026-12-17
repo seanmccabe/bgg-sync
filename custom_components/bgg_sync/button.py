@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, BGG_URL
-from .coordinator import BggDataUpdateCoordinator
+from .coordinator import BggDataUpdateCoordinator, build_shelf_device_info
 
 
 async def async_setup_entry(
@@ -56,11 +56,4 @@ class BggShelfForceSyncButton(BggForceSyncButton):
         """Initialize the button."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.username}_shelf_force_sync"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
-            name=f"{coordinator.username}'s Shelf",
-            manufacturer="BoardGameGeek",
-            model="Board Game Collection",
-            configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
-            via_device=(DOMAIN, coordinator.username),
-        )
+        self._attr_device_info = build_shelf_device_info(coordinator)

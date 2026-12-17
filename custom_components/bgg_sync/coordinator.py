@@ -5,13 +5,22 @@ import logging
 from typing import Any
 from datetime import timedelta
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from bgg_pi import BggClient
 from .const import (
+    BGG_URL,
+    DOMAIN,
     IMAGE_CACHE_DIR,
     CONF_CUSTOM_IMAGE,
     USER_AGENT,
@@ -21,6 +30,35 @@ from PIL import Image
 import io
 
 _LOGGER = logging.getLogger(__name__)
+
+
+def build_shelf_device_info(coordinator: BggDataUpdateCoordinator) -> DeviceInfo:
+    """Build DeviceInfo for the user's shelf child device."""
+    via_device_id: str | None = None
+    hass = getattr(coordinator, "hass", None)
+    config_entry = getattr(coordinator, "config_entry", None)
+    config_entry_id = getattr(config_entry, "entry_id", None)
+    if (
+        isinstance(hass, HomeAssistant)
+        and dr.DATA_REGISTRY in hass.data
+        and isinstance(config_entry_id, str)
+    ):
+        parent = dr.async_get(hass).async_get_device_by_identifier(
+            (DOMAIN, coordinator.username), config_entry_id
+        )
+        if parent is not None:
+            via_device_id = parent.id
+
+    info = DeviceInfo(
+        identifiers={(DOMAIN, f"{coordinator.username}_shelf")},
+        name=f"{coordinator.username}'s Shelf",
+        manufacturer="BoardGameGeek",
+        model="Board Game Collection",
+        configuration_url=f"{BGG_URL}/collection/user/{coordinator.username}",
+    )
+    if via_device_id is not None:
+        info["via_device_id"] = via_device_id
+    return info
 
 
 class BggDataUpdateCoordinator(DataUpdateCoordinator):
@@ -34,11 +72,13 @@ class BggDataUpdateCoordinator(DataUpdateCoordinator):
         api_token: str | None,
         game_ids: list[int],
         game_data: dict | None = None,
+        config_entry: Any | None = None,
     ) -> None:
         """Initialize."""
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=config_entry,
             name=f"BGG Data - {username}",
             update_interval=timedelta(minutes=30),
         )
@@ -341,9 +381,7 @@ class BggDataUpdateCoordinator(DataUpdateCoordinator):
             if collection_ok or plays_ok:
                 play_counts = sorted(data["game_plays"].values(), reverse=True)
                 data["h_index"] = sum(
-                    1
-                    for idx, count in enumerate(play_counts, start=1)
-                    if count >= idx
+                    1 for idx, count in enumerate(play_counts, start=1) if count >= idx
                 )
 
             # 4. Fetch Rich Game Details
@@ -381,4 +419,6 @@ class BggDataUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.error(
                 "Error communicating with BGG API for %s: %s", self.username, err
             )
-            raise UpdateFailed(f"Error communicating with BGG API: {err}")
+            raise UpdateFailedUnreachable(
+                f"Error communicating with BGG API: {err}"
+            ) from err
