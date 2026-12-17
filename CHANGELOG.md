@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.4] - 2026-12-11
+
+### Added
+- **Home Assistant Marketplace Metadata:** Added `"connectivity": ["cloud"]` to `manifest.json` and wrapped GitHub-only badges and HACS installation instructions in `README.md` with `ha-marketplace:exclude` markers.
+- **Home Assistant 2026.12 `UpdateFailedUnreachable` Support:** Updated `BggDataUpdateCoordinator` to raise `UpdateFailedUnreachable` on BGG API communication errors, with a backwards-compatible `ImportError` fallback to `UpdateFailed` for older Home Assistant versions.
+
 ## [1.3.3] - 2026-12-09
 
 ### Fixed

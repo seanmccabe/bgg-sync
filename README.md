@@ -1,6 +1,8 @@
 # <img src="brand_images/icon.png" width="40"/> BoardGameGeek  (BGG Sync)
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release][releases-shield]][releases] [![License][license-shield]](LICENSE) [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seanmccabe&repository=bgg-sync&category=integration) [![Tests](https://img.shields.io/github/actions/workflow/status/seanmccabe/bgg-sync/tests.yaml?style=for-the-badge)](https://github.com/seanmccabe/bgg-sync/actions/workflows/tests.yaml)
+<!-- ha-marketplace:exclude-end -->
 
 BoardGameGeek (BGG) integration for Home Assistant. A robust custom component for verifying and tracking plays and collection data. It creates sensors for your play counts and collection, and provides a service to record plays directly from Home Assistant.
 
@@ -26,6 +28,7 @@ BoardGameGeek (BGG) integration for Home Assistant. A robust custom component fo
 *   **Force Sync**: Includes button entities on both the User and Shelf devices to manually trigger an immediate update.
 *   **Diagnostics**: Includes `Sync OK` (`True`/`False`) and `Last Sync` diagnostic sensors to monitor integration health and alert on sync issues.
 
+<!-- ha-marketplace:exclude-start -->
 ## Installation
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=seanmccabe&repository=bgg-sync&category=integration)
@@ -33,6 +36,7 @@ BoardGameGeek (BGG) integration for Home Assistant. A robust custom component fo
 1.  Ensure you have [HACS](https://hacs.xyz/) installed.
 2.  Search for "BoardGameGeek" (or BGG Sync) in HACS and download it.
 3.  Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## Configuration
 

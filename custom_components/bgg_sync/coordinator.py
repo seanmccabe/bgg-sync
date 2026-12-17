@@ -10,6 +10,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from bgg_pi import BggClient
@@ -397,4 +402,6 @@ class BggDataUpdateCoordinator(DataUpdateCoordinator):
             _LOGGER.error(
                 "Error communicating with BGG API for %s: %s", self.username, err
             )
-            raise UpdateFailed(f"Error communicating with BGG API: {err}")
+            raise UpdateFailedUnreachable(
+                f"Error communicating with BGG API: {err}"
+            ) from err
