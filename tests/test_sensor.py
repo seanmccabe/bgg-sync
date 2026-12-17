@@ -149,9 +149,7 @@ async def test_sensor_setup(hass, mock_coordinator_with_username):
     assert game_sensor.extra_state_attributes[CONF_NFC_TAG] == "abc"
     assert game_sensor.extra_state_attributes[CONF_MUSIC] == "uri"
     assert game_sensor.extra_state_attributes["coll_id"] == "999"
-    assert (
-        game_sensor.extra_state_attributes["best_players"] == "Best with 4 players"
-    )
+    assert game_sensor.extra_state_attributes["best_players"] == "Best with 4 players"
     assert (
         game_sensor.extra_state_attributes["recommended_players"]
         == "Recommended with 3–4 players"
